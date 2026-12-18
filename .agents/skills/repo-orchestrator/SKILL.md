@@ -5,14 +5,14 @@ description: Run one Pi orchestrator session per repository from that repository
 
 # Repo orchestrator
 
-Related skills: [`worktrees`](../worktrees/SKILL.md) for the canonical `.bare` layout and branch rules, [`herdr`](../herdr/SKILL.md) for panes and agents, and [`plannotator-inbox`](../plannotator-inbox/SKILL.md) for the Inbox.
+Related skills: [`worktrees`](../worktrees/SKILL.md) for the canonical `.bare` layout and branch rules, and [`plannotator-inbox`](../plannotator-inbox/SKILL.md) for the Inbox. Always use Herdr Core (`hc`, docs via `hc --skill`) — never the legacy `herdr` CLI.
 
 ## Scope
 
 - Run one Pi orchestrator session per repository. It lives in that repository's main or integration worktree, `<repo>/main` (or `<repo>/master`) under the canonical bare hub.
 - The orchestrator owns that repository only: planning, splitting work into worker tasks, review routing, integration, and cleanup.
 - Cross-repo coordination stays above it, for example with Jarvis. Do not reach into another repository's worktrees or merge its branches.
-- Before starting, confirm no other orchestrator is already running for this repository (`herdr agent list` or `hc ls`).
+- Before starting, confirm no other orchestrator is already running for this repository (`hc ls`).
 
 ## Spawn workers
 
@@ -24,24 +24,17 @@ Related skills: [`worktrees`](../worktrees/SKILL.md) for the canonical `.bare` l
 
    Small, parallel, or speculative tasks get local-only throwaway branches (see the `worktrees` skill).
 
-2. Start the worker in a Herdr terminal whose working directory is that worktree. Inside a Herdr pane (`HERDR_ENV=1`), follow the `herdr` skill:
+2. Always spawn workers through **Herdr Core (`hc`)** as interactive, named persistent terminals so Drue can see and take over every spawned agent live in the **Herdr GUI app**:
 
    ```bash
-   herdr pane split --current --direction right --cwd "<repo>/<local-dir>" --no-focus
-   herdr agent start <worker-name> --kind pi --pane <returned-pane-id>
-   herdr agent prompt <worker-name> "<brief>" --wait --timeout 600000
-   ```
-
-   Otherwise use Herdr Core:
-
-   ```bash
-   hc run --bg --name <worker-name> --cwd "<repo>/<local-dir>" pi
-   hc send <worker-name> "<brief>"
+   hc run --bg --name <worker-name> --cwd "<repo>/<local-dir>" pi "<brief>"
    hc wait <worker-name>
-   hc read <worker-name>
+   hc read --lines 100 <worker-name>
    ```
 
-   Run `hc run --help` or `herdr agent` for current options.
+   - Never use the legacy `herdr` CLI, `hc exec` (no terminal), one-shot print mode (`pi -p`), `--rm` (hides finished terminals), or detached subshells/`nohup`/`tmux`.
+   - Always pass `--bg`, a descriptive `--name`, and `--cwd "<repo>/<local-dir>"`, and run Pi interactively so every worker appears in `hc ls` and the Herdr GUI app.
+   - Check `first_message.sent` (or `hc wait <worker-name>` then `hc send <worker-name> "<brief>"`) if launching without an inline task. Run `hc --skill` or `hc run --help` for current options.
 
 3. Workers run on Drue's Codex GPT subscription: Pi's `openai-codex` provider with its default Codex model. Do not switch workers to another provider.
 4. Give each worker a focused brief: goal, its worktree path and branch, files in scope, acceptance checks, and what to report. Include no credentials.
