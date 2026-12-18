@@ -2,11 +2,11 @@
   "name": "pi-extensions",
   "private": true,
   "dependencies": {
-    "@monotykamary/pi-better-openai": "^0.3.7",
-    "@nicknisi/pi-cloak": "^0.2.0",
-    "@plannotator/pi-extension": "^0.28.67",
+    "@monotykamary/pi-better-openai": "^0.3.16",
+    "@nicknisi/pi-cloak": "^0.2.2",
+    "@plannotator/pi-extension": "^0.29.46",
     "node-gyp": "^13.0.2",
-    "pi-web-access": "^0.48.0"
+    "pi-web-access": "^0.49.0"
   },
   "overrides": {
     "@monotykamary/pi-better-openai": {
