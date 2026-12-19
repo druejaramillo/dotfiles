@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.10.0",
   "theme": "carbonfox",
   "extensions": [
     "-extensions/omarchy-system-theme.ts"
@@ -20,7 +20,6 @@
   "markdown": {
     "mermaid": "streaming"
   },
-  "showCacheMissNotices": false,
   "pi-image-gen": {
     "defaultModel": "gpt-image-2.5-flare"
   },
@@ -59,8 +58,15 @@
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-5.5",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
     "{\"source\":\"npm:pi-knowledge\",\"scope\":\"user\"}": "0.15.0",
-    "{\"source\":\"npm:@monotykamary/pi-better-openai\",\"scope\":\"user\"}": "0.3.7"
+    "{\"source\":\"npm:@monotykamary/pi-better-openai\",\"scope\":\"user\"}": "0.3.16",
+    "{\"source\":\"npm:@nicknisi/pi-cloak\",\"scope\":\"user\"}": "0.2.2"
+  },
+  "notices": {
+    "cacheMisses": false,
+    "cacheWarming": false,
+    "compactionCosts": false,
+    "reasoningDrops": false
   }
 }

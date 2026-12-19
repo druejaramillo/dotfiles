@@ -14,6 +14,13 @@ Related skills: [`worktrees`](../worktrees/SKILL.md) for the canonical `.bare` l
 - Cross-repo coordination stays above it, for example with Jarvis. Do not reach into another repository's worktrees or merge its branches.
 - Before starting, confirm no other orchestrator is already running for this repository (`hc ls`).
 
+## Session start and skill prefix
+
+- Every new session starts by pulling the latest dotfiles repo (`https://github.com/druejaramillo/dotfiles`) so the skills library is up to date. On Drue's machines it is the bare repo `~/.dotfiles` with `$HOME` as its work tree: check `dotfiles status` first, then `dotfiles pull --ff-only`. Refresh upstream skill sources (`~/.local/share/agent-sources/cursor-plugins`, `~/.local/share/agent-sources/mattpocock-skills`) when present.
+- Keyword-match Drue's opening message against the installed skills inventory (`name` and `description` in each `SKILL.md` under `~/.agents/skills/`, including `pstack/`, `cursor/`, and `mattpocock/`) and prefix the prompt with `/skill:<name>`.
+- If no specific skill matches, default to `/skill:poteto-mode`.
+- Mid-session, only prefix `/skill:<name>` when Drue explicitly names a skill that has not yet been invoked in that session.
+
 ## Spawn workers
 
 1. Give each worker its own branch worktree with the `worktrees` skill:
@@ -24,16 +31,27 @@ Related skills: [`worktrees`](../worktrees/SKILL.md) for the canonical `.bare` l
 
    Small, parallel, or speculative tasks get local-only throwaway branches (see the `worktrees` skill).
 
-2. Always spawn workers through **Herdr Core (`hc`)** as interactive, named persistent terminals so Drue can see and take over every spawned agent live in the **Herdr GUI app**:
+2. Always spawn orchestrators and workers through **Herdr Core (`hc`)** as interactive, named persistent terminals with **both `herdr.space` and `herdr.tab` labels** so Drue can see and take over every spawned agent live in the **Herdr desktop GUI app**:
 
    ```bash
-   hc run --bg --name <worker-name> --cwd "<repo>/<local-dir>" pi "<brief>"
+   hc run --bg --keep --name <worker-name> --cwd "<repo>/<local-dir>" --outlive-parent \
+     --label herdr.space=<space-id> --label herdr.tab=<tab-id> \
+     pi "<brief>"
    hc wait <worker-name>
    hc read --lines 100 <worker-name>
    ```
 
-   - Never use the legacy `herdr` CLI, `hc exec` (no terminal), one-shot print mode (`pi -p`), `--rm` (hides finished terminals), or detached subshells/`nohup`/`tmux`.
-   - Always pass `--bg`, a descriptive `--name`, and `--cwd "<repo>/<local-dir>"`, and run Pi interactively so every worker appears in `hc ls` and the Herdr GUI app.
+   - **GUI visibility requirement (mandatory):** Herdr's desktop GUI only displays terminals that carry both `herdr.space=<space-id>` and `herdr.tab=<tab-id>` labels (or sub-agents of a labeled parent). Spawning over SSH leaves labels blank (`{}`) and keeps the terminal invisible in the GUI.
+   - Reuse an existing space/tab ID from `hc ls --json` to place the terminal inside that space, or pass fresh unique IDs (e.g., `spc$(openssl rand -hex 16)` and `tb$(openssl rand -hex 16)`) so Herdr automatically creates a new space and tab for it.
+   - If a terminal was already started without labels, make it visible in place without restarting it:
+
+     ```bash
+     hc label <worker-name> herdr.space=<space-id> herdr.tab=<tab-id>
+     ```
+
+   - Verify GUI visibility after spawning: `hc ls` must show a populated `where` column (e.g., `master / 1`), or confirm with `herdr-app ls`.
+   - **Never** use the legacy `herdr` CLI, `hc exec` (no terminal), one-shot print mode (`pi -p`), `--rm` (hides finished terminals), or detached subshells/`nohup`/`tmux`.
+   - Always pass `--bg`, `--keep`, `--outlive-parent`, a descriptive `--name`, `--cwd "<repo>/<local-dir>"`, and both `herdr.space` and `herdr.tab` labels, and run Pi interactively.
    - Check `first_message.sent` (or `hc wait <worker-name>` then `hc send <worker-name> "<brief>"`) if launching without an inline task. Run `hc --skill` or `hc run --help` for current options.
 
 3. Workers run on Drue's Codex GPT subscription: Pi's `openai-codex` provider with its default Codex model. Do not switch workers to another provider.
